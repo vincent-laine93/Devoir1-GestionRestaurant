@@ -185,6 +185,7 @@ public class DevoirController implements Initializable {
             racine.getChildren().add(carteItem);
 
             for (String menu : lesCartes.get(carte).keySet()) {
+                double prixTotal = 0;
                 TreeItem<String> menuItem = new TreeItem<>(menu);
                 menuItem.setExpanded(true);
                 carteItem.getChildren().add(menuItem);
@@ -192,7 +193,9 @@ public class DevoirController implements Initializable {
                 for (Plat plat : lesCartes.get(carte).get(menu)) {
                     TreeItem<String> platItem = new TreeItem<>(plat.getNom() + " - " + plat.getPrix());
                     menuItem.getChildren().add(platItem);
+                    prixTotal += plat.getPrix();
                 }
+                menuItem.setValue(menu + " - " + prixTotal);
             }
         }
 
