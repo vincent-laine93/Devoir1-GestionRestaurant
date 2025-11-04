@@ -21,11 +21,11 @@ public class DevoirController implements Initializable {
     private HashMap<String,HashMap<String, ArrayList<Plat>>> lesCartes;
     Alert alert;
     @FXML
-    private ListView lvCategories;
+    private ListView<String> lvCategories;
     @FXML
-    private ListView lvMenus;
+    private ListView<String> lvMenus;
     @FXML
-    private ListView lvCartes;
+    private ListView<String> lvCartes;
     @FXML
     private TableColumn tcNomPlat;
     @FXML
@@ -127,19 +127,76 @@ public class DevoirController implements Initializable {
 
     @FXML
     public void lvCategoriesClicked(Event event) {
-        String categorieSelected = lvCategories.getSelectionModel().getSelectedItems().getFirst().toString();
+        String categorieSelected = lvCategories.getSelectionModel().getSelectedItem();
         tvPlats.setItems(FXCollections.observableArrayList(lesPlats.get(categorieSelected)));
     }
 
     @FXML
     public void btnAjouterClicked(Event event) {
+        //recuperation des donnee
+        Plat platSelected = tvPlats.getSelectionModel().getSelectedItem();
+        String cartesSelected = lvCartes.getSelectionModel().getSelectedItem();
+        String menuSelected = lvMenus.getSelectionModel().getSelectedItem();
 
+        //Alerte
+        if (platSelected == null) {
+            alert.setContentText("Veuillez sélectionner un plat !");
+            alert.showAndWait();
+        } else if (cartesSelected == null) {
+            alert.setContentText("Veuillez sélectionner une carte !");
+            alert.showAndWait();
+        }
+        else if (menuSelected == null) {
+            alert.setContentText("Veuillez sélectionner un menu !");
+            alert.showAndWait();
+        }
+        else {
+            // Initialisation de la HashMap et de l'Array si elle n'existe pas
+            if (!lesCartes.containsKey(cartesSelected)) {
+                lesCartes.put(cartesSelected, new HashMap<>());
+            }
+            if (!lesCartes.get(cartesSelected).containsKey(menuSelected)) {
+                lesCartes.get(cartesSelected).put(menuSelected, new ArrayList<>());
+            }
+
+            // Récupération de la liste de plats pour ce menu
+            ArrayList<Plat> platsDuMenu = lesCartes.get(cartesSelected).get(menuSelected);
+
+            // Vérification de la limite de 3 plats
+            if (platsDuMenu.size() >= 3) {
+                alert.setContentText("Il existe déjà 3 plats pour ce menu !");
+                alert.showAndWait();
+            } else {
+                platsDuMenu.add(platSelected);
+                afficherLesCartes();
+            }
+        }
 
     }
 
     public void afficherLesCartes()
     {
-        // A vous de jouer pour afficher les données dans le TreeView
+        TreeItem<String> racine = new TreeItem<>("Les Cartes");
+        racine.setExpanded(true);
+
+        for (String carte : lesCartes.keySet()) {
+            TreeItem<String> carteItem = new TreeItem<>(carte);
+            carteItem.setExpanded(true);
+            racine.getChildren().add(carteItem);
+
+            for (String menu : lesCartes.get(carte).keySet()) {
+                TreeItem<String> menuItem = new TreeItem<>(menu);
+                menuItem.setExpanded(true);
+                carteItem.getChildren().add(menuItem);
+
+                for (Plat plat : lesCartes.get(carte).get(menu)) {
+                    TreeItem<String> platItem = new TreeItem<>(plat.getNom() + " - " + plat.getPrix());
+                    menuItem.getChildren().add(platItem);
+                }
+            }
+        }
+
+        tvCartes.setRoot(racine);
 
     }
 
