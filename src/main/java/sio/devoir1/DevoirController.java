@@ -79,7 +79,7 @@ public class DevoirController implements Initializable {
         lvCartes.getItems().addAll("Carte d'hiver","Carte de printemps","Carte de noël");
         lvMenus.getItems().addAll("Menu BIO","Menu VIP","Menu enfant","Menu végétarien");
 
-        // A vous de jouer pour remplir le ListView avec les catégories
+        lvCategories.setItems(FXCollections.observableArrayList(lesPlats.keySet()));
     }
 
     // Permet de charger les données dans la HashMap "lesPlats"
@@ -127,13 +127,14 @@ public class DevoirController implements Initializable {
 
     @FXML
     public void lvCategoriesClicked(Event event) {
-        // A vous de jouer pour afficher les plats de la catégorie sélectionnée
+        String categorieSelected = lvCategories.getSelectionModel().getSelectedItems().getFirst().toString();
+        tvPlats.setItems(FXCollections.observableArrayList(lesPlats.get(categorieSelected)));
     }
 
     @FXML
     public void btnAjouterClicked(Event event) {
 
-        // A vous de jouer pour vérfiier les infos et remplir la HashMap "lesCartes"
+
     }
 
     public void afficherLesCartes()
