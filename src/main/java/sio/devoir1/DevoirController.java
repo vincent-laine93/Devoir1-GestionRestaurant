@@ -35,7 +35,7 @@ public class DevoirController implements Initializable {
     @FXML
     private Button btnAjouter;
     @FXML
-    private TreeView tvCartes;
+    private TreeView<Plat> tvCartes;
     @FXML
     private ImageView img1;
     @FXML
@@ -163,7 +163,7 @@ public class DevoirController implements Initializable {
             ArrayList<Plat> platsDuMenu = lesCartes.get(cartesSelected).get(menuSelected);
 
             // Vérification de la limite de 3 plats
-            if (platsDuMenu.size() >= 3) {
+            if (platsDuMenu.size() == 3) {
                 alert.setContentText("Il existe déjà 3 plats pour ce menu !");
                 alert.showAndWait();
             } else {
@@ -176,7 +176,7 @@ public class DevoirController implements Initializable {
 
     public void afficherLesCartes()
     {
-        TreeItem<String> racine = new TreeItem<>("Les Cartes");
+        TreeItem racine = new TreeItem<>("Les Cartes");
         racine.setExpanded(true);
 
         for (String carte : lesCartes.keySet()) {
@@ -211,7 +211,24 @@ public class DevoirController implements Initializable {
         img2.setImage(null);
         img3.setImage(null);
 
-        // A vous de jouer pour gérer les différents cas lors d'un clique sur le TreeView
+        TreeItem noeudSelected = tvCartes.getSelectionModel().getSelectedItem();
 
+
+//        img1.setImage(uneImage);
+
+
+        if (noeudSelected != null) {
+            if (noeudSelected.getChildren().size() == 3) {
+                String menue = noeudSelected.getValue().toString().split("-")[0].trim();
+                String carte = noeudSelected.getParent().getValue().toString();
+
+                Image imageN1 = new Image(getClass().getResourceAsStream(lesCartes.get(carte).get(menue).get(0).getPhoto()));
+                img1.setImage(imageN1);
+                Image imageN2 = new Image(getClass().getResourceAsStream(lesCartes.get(carte).get(menue).get(1).getPhoto()));
+                img2.setImage(imageN2);
+                Image imageN3 = new Image(getClass().getResourceAsStream(lesCartes.get(carte).get(menue).get(2).getPhoto()));
+                img3.setImage(imageN3);
+            }
+        }
     }
 }
